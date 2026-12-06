@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Log in{% endblock %}
+{% block content %}
+  <div class="auth">
+    <h1>Sun Devil Central</h1>
+    <p class="muted">Student clubs, memberships and events in one place.</p>
+
+    <form method="post" class="card stack">
+      <label
+        >Email <input type="email" name="email" required autofocus
+      /></label>
+      <label>Password <input type="password" name="password" required /></label>
+      <button>Log in</button>
+    </form>
+
+    <p class="muted">
+      New here? <a href="{{ url_for('signup') }}">Create an account</a>
+    </p>
+  </div>
+{% endblock %}

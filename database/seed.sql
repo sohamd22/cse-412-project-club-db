@@ -1,0 +1,130 @@
+-- CSE 412 Project, Group 41
+-- Sample data
+
+-- Students (passwords are stored as bcrypt hashes, all accounts use ClubDemo2026!)
+INSERT INTO student (student_id, name, email, password, is_admin)
+SELECT id, name, email, crypt('ClubDemo2026!', gen_salt('bf')), admin
+FROM (VALUES
+    (1229191329, 'Soham Daga', 'sdaga4@asu.edu', FALSE),
+    (1225823209, 'Kashish Bhutani', 'kbhutani17@asu.edu', FALSE),
+    (1234035312, 'Debopam Banerjee', 'dbanerjee76@asu.edu', TRUE),
+    (1229569402, 'Ronak Koyani', 'rkoyani42@asu.edu', FALSE),
+    (1228863838, 'Snehadeep Das', 'sdas71@asu.edu', FALSE),
+    (1221018022, 'Ishmeet Kaur', 'ikaur19@asu.edu', FALSE),
+    (1229438170, 'Pearl Shah', 'pshah34@asu.edu', FALSE),
+    (1231064944, 'Khushal Saini', 'ksaini99@asu.edu', FALSE),
+    (1223963315, 'Hriday Ahuja', 'hahuja55@asu.edu', FALSE),
+    (1231905629, 'Sneha Joshi', 'sjoshi42@asu.edu', FALSE),
+    (1227705493, 'Dev Thakkar', 'dthakkar66@asu.edu', FALSE),
+    (1225883780, 'Poojitha Nuthalapati', 'pnuthalapati46@asu.edu', FALSE)
+) AS s (id, name, email, admin);
+
+-- Clubs (club_id gets assigned 1 to 5 in this entered order)
+INSERT INTO club (club_name, category, description) VALUES
+    ('Hacker Devils', 'Competitive Programming', 'Competitive programming and coding interview practice.'),
+    ('SoDA', 'Software Development', 'Software Developers Association. Workshops, tech talks and career events.'),
+    ('DevLabs', 'Software Development', 'Students building software projects in teams.'),
+    ('The AI Society', 'Artificial Intelligence', 'AI and machine learning for all experience levels.'),
+    ('WiCS', 'Professional', 'Women in Computer Science, a community for women in tech.');
+
+-- Events (event_id gets assigned 1 to 15 in this order)
+INSERT INTO event (club_id, event_name, description, event_date, start_time, end_time, location) VALUES
+    (1, 'LeetCode Kickoff Night', 'Arrays, hashing and two pointers.', '2026-09-09', '18:00', '19:30', 'BYENG 210'),
+    (3, 'Project Team Matching', 'Pitch ideas and form project teams.', '2026-09-10', '18:30', '20:00', 'BYENG 510'),
+    (4, 'Intro to Machine Learning', 'Train a first model with scikit-learn.', '2026-09-16', '18:00', '19:30', 'Hayden Library 114'),
+    (2, 'Git and GitHub Workshop', 'Branches, pull requests and merge conflicts.', '2026-10-01', '18:00', '19:30', 'BYENG 510'),
+    (5, 'Resume Review Night', 'One-on-one resume feedback.', '2026-10-15', '18:00', '19:30', 'BYENG 210'),
+    (4, 'AI Paper Reading Group', NULL, '2026-11-30', '18:00', '19:00', 'Hayden Library 114'),
+    (5, 'End-of-Semester Social', 'Food and games to end the semester.', '2026-12-01', '17:00', '18:30', 'Memorial Union 202'),
+    (1, 'Fall Coding Contest', NULL, '2026-12-02', '18:00', '20:00', 'BYENG 210'),
+    (2, 'Tech Talk: Your First Year in Industry', 'Recent graduates talk about their first software jobs.', '2026-12-03', '18:00', '19:00', 'Coor Hall 174'),
+    (3, 'Fall Demo Day', 'Teams demo their semester projects.', '2026-12-04', '15:00', '17:00', 'Memorial Union 202'),
+    (4, 'Neural Networks from Scratch', 'Build a small neural network with NumPy.', '2026-12-08', '18:00', '19:30', 'Hayden Library 114'),
+    (2, 'Mock Technical Interviews', 'Practice interviews with feedback from officers.', '2026-12-09', '18:00', '20:00', 'BYENG 510'),
+    (5, 'Winter Networking Mixer', NULL, '2026-12-10', '17:30', '19:00', 'Memorial Union 202'),
+    (1, 'Spring Contest Prep', 'Graphs and dynamic programming practice.', '2027-01-14', '18:00', '19:30', 'BYENG 210'),
+    (3, 'Spring Project Kickoff', 'Pitch new project ideas for the spring.', '2027-01-15', '18:30', '20:00', 'BYENG 510');
+
+-- Memberships
+INSERT INTO membership (student_id, club_id, join_date, status, role) VALUES
+    (1225823209, 5, '2025-08-27', 'active', 'member'),
+    (1228863838, 2, '2025-08-28', 'active', 'officer'),
+    (1229191329, 3, '2025-08-29', 'active', 'officer'),
+    (1229569402, 4, '2025-09-02', 'active', 'officer'),
+    (1229191329, 1, '2025-09-03', 'active', 'officer'),
+    (1229438170, 2, '2025-09-04', 'active', 'officer'),
+    (1227705493, 3, '2025-09-05', 'active', 'officer'),
+    (1221018022, 5, '2025-09-08', 'active', 'officer'),
+    (1229438170, 1, '2025-09-10', 'withdrawn', 'member'),
+    (1225823209, 4, '2025-09-11', 'active', 'member'),
+    (1228863838, 1, '2025-09-15', 'withdrawn', 'member'),
+    (1225883780, 2, '2025-10-02', 'inactive', 'member'),
+    (1227705493, 4, '2025-10-06', 'active', 'officer'),
+    (1223963315, 3, '2026-01-20', 'withdrawn', 'member'),
+    (1229569402, 2, '2026-08-26', 'active', 'member'),
+    (1229438170, 4, '2026-08-27', 'active', 'member'),
+    (1231064944, 1, '2026-08-28', 'active', 'member'),
+    (1231905629, 5, '2026-08-31', 'active', 'member'),
+    (1229438170, 3, '2026-09-01', 'active', 'member'),
+    (1223963315, 1, '2026-09-02', 'active', 'member'),
+    (1231064944, 3, '2026-09-03', 'active', 'member'),
+    (1228863838, 1, '2026-09-04', 'active', 'member'),
+    (1231905629, 2, '2026-09-08', 'active', 'member'),
+    (1225883780, 4, '2026-09-09', 'active', 'member'),
+    (1225883780, 5, '2026-09-10', 'active', 'member'),
+    (1221018022, 3, '2026-09-14', 'active', 'member');
+
+-- Attendance
+INSERT INTO attendance (student_id, event_id, attendance_status) VALUES
+    (1223963315, 1, 'absent'),
+    (1228863838, 1, 'present'),
+    (1229191329, 1, 'present'),
+    (1231064944, 1, 'present'),
+    (1229191329, 2, 'present'),
+    (1229438170, 2, 'present'),
+    (1231064944, 2, 'absent'),
+    (1231905629, 2, 'present'),
+    (1227705493, 2, 'present'),
+    (1225823209, 3, 'present'),
+    (1225883780, 3, 'absent'),
+    (1229438170, 3, 'present'),
+    (1229569402, 3, 'present'),
+    (1231064944, 3, 'present'),
+    (1227705493, 3, 'present'),
+    (1223963315, 4, 'present'),
+    (1228863838, 4, 'present'),
+    (1229438170, 4, 'present'),
+    (1231905629, 4, 'present'),
+    (1221018022, 5, 'present'),
+    (1225823209, 5, 'present'),
+    (1231905629, 5, 'absent'),
+    (1225823209, 6, 'registered'),
+    (1229569402, 6, 'registered'),
+    (1227705493, 6, 'registered'),
+    (1221018022, 7, 'registered'),
+    (1225823209, 7, 'registered'),
+    (1231905629, 7, 'registered'),
+    (1228863838, 8, 'registered'),
+    (1229191329, 8, 'registered'),
+    (1231064944, 8, 'registered'),
+    (1228863838, 9, 'registered'),
+    (1229438170, 9, 'registered'),
+    (1231905629, 9, 'registered'),
+    (1229191329, 10, 'registered'),
+    (1229438170, 10, 'registered'),
+    (1231064944, 10, 'registered'),
+    (1227705493, 10, 'registered'),
+    (1225883780, 11, 'registered'),
+    (1229438170, 11, 'registered'),
+    (1229569402, 11, 'registered'),
+    (1229438170, 12, 'registered'),
+    (1229569402, 12, 'registered'),
+    (1231905629, 12, 'registered'),
+    (1221018022, 13, 'registered'),
+    (1225823209, 13, 'registered'),
+    (1231905629, 13, 'registered'),
+    (1229191329, 14, 'registered'),
+    (1231064944, 14, 'registered'),
+    (1229438170, 15, 'registered'),
+    (1231064944, 15, 'registered'),
+    (1227705493, 15, 'registered');

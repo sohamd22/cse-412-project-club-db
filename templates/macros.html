@@ -1,0 +1,28 @@
+{# Colored status label #}
+{% macro badge(text) %}
+  <span class="badge {{ text }}">{{ text }}</span>
+{% endmacro %}
+
+{# Sign up or cancel button for an event #}
+{% macro signup_button(event_id, is_upcoming, status) %}
+  {% if status == "registered" and is_upcoming %}
+    <form
+      method="post"
+      action="{{ url_for('cancel_registration', event_id=event_id) }}"
+      onsubmit="return confirm('Cancel your sign-up for this event?')"
+    >
+      {{ badge("registered") }} <button class="link">Cancel</button>
+    </form>
+  {% elif status %}
+    {{ badge(status) }}
+  {% elif is_upcoming %}
+    <form
+      method="post"
+      action="{{ url_for('register_event', event_id=event_id) }}"
+    >
+      <button class="small">Sign up</button>
+    </form>
+  {% else %}
+    <span class="muted">-</span>
+  {% endif %}
+{% endmacro %}

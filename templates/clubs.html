@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% from "macros.html" import badge %}
+{% block title %}Clubs{% endblock %}
+{% block content %}
+  <div class="header">
+    <h1>Clubs</h1>
+    {% if user.is_admin %}
+      <a class="button" href="{{ url_for('new_club') }}">New club</a>
+    {% endif %}
+  </div>
+
+  <!-- Search -->
+  <form class="row" method="get">
+    <input name="q" value="{{ search }}" placeholder="Search clubs" />
+    <button>Search</button>
+    {% if search %}
+      <a href="{{ url_for('clubs') }}">Clear</a>
+    {% endif %}
+  </form>
+
+  <!-- Club cards -->
+  <div class="grid">
+    {% for c in clubs %}
+      <a class="card club" href="{{ url_for('club', club_id=c.club_id) }}">
+        <div class="header">
+          <h3>{{ c.club_name }}</h3>
+          {% if c.my_role %}{{ badge(c.my_role) }}{% endif %}
+        </div>
+        <span class="tag">{{ c.category }}</span>
+        <p>{{ c.description or "No description yet." }}</p>
+        <p class="muted">
+          {{ c.members }} active member{{ "s" if c.members != 1 }} |
+          {{ c.upcoming }} upcoming event{{ "s" if c.upcoming != 1 }}
+        </p>
+      </a>
+    {% else %}
+      <p class="muted">No clubs match your search.</p>
+    {% endfor %}
+  </div>
+{% endblock %}

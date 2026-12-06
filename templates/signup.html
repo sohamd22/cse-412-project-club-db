@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Sign up{% endblock %}
+{% block content %}
+  <div class="auth">
+    <h1>Create an account</h1>
+
+    <form method="post" class="card stack">
+      <label
+        >ASU ID
+        <input
+          name="student_id"
+          inputmode="numeric"
+          maxlength="10"
+          value="{{ request.form.student_id }}"
+          required
+      /></label>
+      <label
+        >Name <input name="name" value="{{ request.form.name }}" required
+      /></label>
+      <label
+        >Email
+        <input
+          type="email"
+          name="email"
+          value="{{ request.form.email }}"
+          required
+      /></label>
+      <label
+        >Password (at least 8 characters)
+        <input type="password" name="password" minlength="8" required
+      /></label>
+      <button>Sign up</button>
+    </form>
+
+    <p class="muted">
+      Already have an account? <a href="{{ url_for('login') }}">Log in</a>
+    </p>
+  </div>
+{% endblock %}

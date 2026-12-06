@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% from "macros.html" import badge, signup_button %}
+{% block title %}{{ student.name }}{% endblock %}
+{% block content %}
+  {% if student.student_id == user.student_id %}
+    <h1>Hi, {{ student.name.split()[0] }}!</h1>
+  {% else %}
+    <h1>{{ student.name }}</h1>
+    <p class="muted">
+      ASU ID {{ student.student_id }} | {{ student.email }}
+      {% if student.is_admin %}| admin{% endif %}
+    </p>
+  {% endif %}
+
+  <!-- Clubs -->
+  <section>
+    <h2>Clubs</h2>
+    {% if memberships %}
+      <table>
+        <tr>
+          <th>Club</th>
+          <th>Category</th>
+          <th>Role</th>
+          <th>Status</th>
+          <th>Joined</th>
+        </tr>
+        {% for m in memberships %}
+          <tr class="{{ 'faded' if m.status == 'withdrawn' }}">
+            <td>
+              <a href="{{ url_for('club', club_id=m.club_id) }}"
+                >{{ m.club_name }}</a
+              >
+            </td>
+            <td>{{ m.category }}</td>
+            <td>{{ badge(m.role) }}</td>
+            <td>{{ badge(m.status) }}</td>
+            <td>{{ m.join_date | date }}</td>
+          </tr>
+        {% endfor %}
+      </table>
+    {% else %}
+      <p class="muted">
+        Not in any clubs yet. <a href="{{ url_for('clubs') }}">Browse clubs</a>
+      </p>
+    {% endif %}
+  </section>
+
+  <!-- Upcoming events -->
+  <section>
+    <h2>Upcoming events</h2>
+    {% if upcoming %}
+      <table>
+        <tr>
+          <th>Event</th>
+          <th>Club</th>
+          <th>Date</th>
+          <th>Time</th>
+          <th>Location</th>
+          <th>Sign-up</th>
+        </tr>
+        {% for e in upcoming %}
+          <tr>
+            <td>
+              <a href="{{ url_for('event', event_id=e.event_id) }}"
+                >{{ e.event_name }}</a
+              >
+            </td>
+            <td>{{ e.club_name }}</td>
+            <td>{{ e.event_date | date }}</td>
+            <td>{{ e.start_time | time }} - {{ e.end_time | time }}</td>
+            <td>{{ e.location }}</td>
+            <td>
+              {% if student.student_id == user.student_id %}
+                {{ signup_button(e.event_id, true, e.attendance_status) }}
+              {% elif e.attendance_status %}
+                {{ badge(e.attendance_status) }}
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </table>
+    {% else %}
+      <p class="muted">
+        No upcoming events. <a href="{{ url_for('events') }}">See all events</a>
+      </p>
+    {% endif %}
+  </section>
+
+  <!-- Past events -->
+  <section>
+    <h2>Past events</h2>
+    {% if past %}
+      <table>
+        <tr>
+          <th>Event</th>
+          <th>Club</th>
+          <th>Date</th>
+          <th>Attendance</th>
+        </tr>
+        {% for e in past %}
+          <tr>
+            <td>
+              <a href="{{ url_for('event', event_id=e.event_id) }}"
+                >{{ e.event_name }}</a
+              >
+            </td>
+            <td>{{ e.club_name }}</td>
+            <td>{{ e.event_date | date }}</td>
+            <td>{{ badge(e.attendance_status) }}</td>
+          </tr>
+        {% endfor %}
+      </table>
+    {% else %}
+      <p class="muted">No past events yet.</p>
+    {% endif %}
+  </section>
+{% endblock %}

@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% from "macros.html" import badge, signup_button %}
+{% block title %}{{ event.event_name }}{% endblock %}
+{% block content %}
+  <!-- Event info -->
+  <div class="header">
+    <div>
+      <h1>{{ event.event_name }}</h1>
+      <a href="{{ url_for('club', club_id=event.club_id) }}"
+        >{{ event.club_name }}</a
+      >
+    </div>
+    {% if manager %}
+      <div class="row">
+        <a
+          class="button secondary"
+          href="{{ url_for('edit_event', event_id=event.event_id) }}"
+          >Edit event</a
+        >
+        <form
+          method="post"
+          action="{{ url_for('delete_event', event_id=event.event_id) }}"
+          onsubmit="return confirm('Delete this event?')"
+        >
+          <button class="danger">Delete event</button>
+        </form>
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="card details">
+    <p><b>Date:</b> {{ event.event_date | date }}</p>
+    <p>
+      <b>Time:</b> {{ event.start_time | time }} - {{ event.end_time | time }}
+    </p>
+    <p><b>Location:</b> {{ event.location }}</p>
+    <p><b>Sign-ups:</b> {{ signups }}</p>
+    {% if event.description %}<p>{{ event.description }}</p>{% endif %}
+    <div class="row">
+      <b>You:</b>
+      {{ signup_button(event.event_id, event.is_upcoming, my_status.attendance_status if my_status) }}
+    </div>
+  </div>
+
+  <!-- Attendance -->
+  {% if manager %}
+    <section>
+      <h2>Attendance</h2>
+      {% if attendees %}
+        <form
+          method="post"
+          action="{{ url_for('save_attendance', event_id=event.event_id) }}"
+        >
+          <table>
+            <tr>
+              <th>Name</th>
+              <th>ASU ID</th>
+              <th>Email</th>
+              <th>Status</th>
+              <th></th>
+            </tr>
+            {% for a in attendees %}
+              <tr>
+                <td>{{ a.name }}</td>
+                <td>{{ a.student_id }}</td>
+                <td>{{ a.email }}</td>
+                <td>
+                  <select name="status_{{ a.student_id }}">
+                    {% for s in ["registered", "present", "absent"] %}
+                      <option {{ "selected" if s == a.attendance_status }}>
+                        {{ s }}
+                      </option>
+                    {% endfor %}
+                  </select>
+                </td>
+                <td>
+                  <button
+                    class="link"
+                    formaction="{{ url_for('remove_attendee', event_id=event.event_id, student_id=a.student_id) }}"
+                    onclick="return confirm('Remove this student from the event?')"
+                  >
+                    Remove
+                  </button>
+                </td>
+              </tr>
+            {% endfor %}
+          </table>
+          <button>Save attendance</button>
+        </form>
+      {% else %}
+        <p class="muted">Nobody has signed up yet.</p>
+      {% endif %}
+
+      <!-- Add a student -->
+      <h3>Add a student</h3>
+      <form
+        class="row"
+        method="post"
+        action="{{ url_for('add_attendee', event_id=event.event_id) }}"
+      >
+        <input name="student" placeholder="ASU ID or email" required />
+        <select name="status">
+          {% for s in ["registered", "present", "absent"] %}
+            <option
+              {{ "selected" if s == ("registered" if event.is_upcoming else "present") }}
+            >
+              {{ s }}
+            </option>
+          {% endfor %}
+        </select>
+        <button class="secondary">Add</button>
+      </form>
+    </section>
+  {% endif %}
+{% endblock %}

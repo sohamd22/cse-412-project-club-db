@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+{% from "macros.html" import badge, signup_button %}
+{% block title %}{{ club.club_name }}{% endblock %}
+{% block content %}
+  <!-- Club info -->
+  <div class="header">
+    <div>
+      <h1>{{ club.club_name }}</h1>
+      <span class="tag">{{ club.category }}</span>
+    </div>
+    <div class="row">
+      {% if manager %}
+        <a
+          class="button"
+          href="{{ url_for('new_event', club_id=club.club_id) }}"
+          >New event</a
+        >
+        <a
+          class="button secondary"
+          href="{{ url_for('edit_club', club_id=club.club_id) }}"
+          >Edit club</a
+        >
+      {% endif %}
+      {% if user.is_admin %}
+        <form
+          method="post"
+          action="{{ url_for('delete_club', club_id=club.club_id) }}"
+          onsubmit="return confirm('Delete this club? This only works if it has no members or events.')"
+        >
+          <button class="danger">Delete club</button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+  <p>{{ club.description or "No description yet." }}</p>
+
+  <!-- Join or withdraw -->
+  <div class="card row">
+    {% if membership %}
+      <span
+        >You're {{ "an" if membership.role == "officer" else "a" }}
+        {{ badge(membership.role) }}
+        of this club since {{ membership.join_date | date }}
+        ({{ membership.status }}).</span
+      >
+      <form
+        method="post"
+        action="{{ url_for('withdraw_club', club_id=club.club_id) }}"
+        onsubmit="return confirm('Withdraw from this club?')"
+      >
+        <button class="secondary">Withdraw</button>
+      </form>
+    {% else %}
+      <span>You're not a member of this club.</span>
+      <form
+        method="post"
+        action="{{ url_for('join_club', club_id=club.club_id) }}"
+      >
+        <button>Join club</button>
+      </form>
+    {% endif %}
+  </div>
+
+  <!-- Upcoming and past events -->
+  {% set upcoming = events | selectattr("is_upcoming") | list | reverse | list %}
+  {% set past = events | rejectattr("is_upcoming") | list %}
+  {% for title, rows in [("Upcoming events", upcoming), ("Past events", past)] %}
+    <section>
+      <h2>{{ title }}</h2>
+      {% if rows %}
+        <table>
+          <tr>
+            <th>Event</th>
+            <th>Date</th>
+            <th>Time</th>
+            <th>Location</th>
+            <th>Sign-ups</th>
+            <th>You</th>
+          </tr>
+          {% for e in rows %}
+            <tr>
+              <td>
+                <a href="{{ url_for('event', event_id=e.event_id) }}"
+                  >{{ e.event_name }}</a
+                >
+              </td>
+              <td>{{ e.event_date | date }}</td>
+              <td>{{ e.start_time | time }} - {{ e.end_time | time }}</td>
+              <td>{{ e.location }}</td>
+              <td>{{ e.signups }}</td>
+              <td>
+                {{ signup_button(e.event_id, e.is_upcoming, e.my_status) }}
+              </td>
+            </tr>
+          {% endfor %}
+        </table>
+      {% else %}
+        <p class="muted">None.</p>
+      {% endif %}
+    </section>
+  {% endfor %}
+
+  <!-- Members -->
+  {% if manager %}
+    <section>
+      <h2>Members</h2>
+      <table>
+        <tr>
+          <th>Name</th>
+          <th>ASU ID</th>
+          <th>Email</th>
+          <th>Joined</th>
+          <th>Role</th>
+          <th>Status</th>
+        </tr>
+        {% for m in members %}
+          <tr class="{{ 'faded' if m.status == 'withdrawn' }}">
+            <td>
+              {% if user.is_admin %}
+                <a href="{{ url_for('student', student_id=m.student_id) }}"
+                  >{{ m.name }}</a
+                >
+              {% else %}
+                {{ m.name }}
+              {% endif %}
+            </td>
+            <td>{{ m.student_id }}</td>
+            <td>{{ m.email }}</td>
+            <td>{{ m.join_date | date }}</td>
+            {% if m.status == "withdrawn" %}
+              <td>{{ badge(m.role) }}</td>
+              <td>{{ badge("withdrawn") }}</td>
+            {% else %}
+              <td>
+                {% if user.is_admin %}
+                  <select name="role" form="member-{{ m.membership_id }}">
+                    {% for r in ["member", "officer"] %}
+                      <option {{ "selected" if r == m.role }}>{{ r }}</option>
+                    {% endfor %}
+                  </select>
+                {% else %}
+                  {{ badge(m.role) }}
+                {% endif %}
+              </td>
+              <td>
+                <form
+                  id="member-{{ m.membership_id }}"
+                  class="row"
+                  method="post"
+                  action="{{ url_for('update_membership', membership_id=m.membership_id) }}"
+                >
+                  <select name="status">
+                    {% for s in ["active", "inactive"] %}
+                      <option {{ "selected" if s == m.status }}>{{ s }}</option>
+                    {% endfor %}
+                  </select>
+                  <button class="small secondary">Save</button>
+                </form>
+              </td>
+            {% endif %}
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="6" class="muted">No members yet.</td>
+          </tr>
+        {% endfor %}
+      </table>
+
+      <!-- Assign an officer -->
+      {% if user.is_admin %}
+        <form
+          class="row"
+          method="post"
+          action="{{ url_for('add_officer', club_id=club.club_id) }}"
+        >
+          <input name="student" placeholder="ASU ID or email" required />
+          <button class="secondary">Make officer</button>
+        </form>
+      {% endif %}
+    </section>
+  {% endif %}
+{% endblock %}

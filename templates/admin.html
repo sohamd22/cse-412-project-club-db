@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Admin{% endblock %}
+{% block content %}
+  <div class="header">
+    <h1>Admin</h1>
+    <a class="button" href="{{ url_for('new_club') }}">New club</a>
+  </div>
+
+  <!-- Clubs -->
+  <section>
+    <h2>Clubs</h2>
+    <table>
+      <tr>
+        <th>Club</th>
+        <th>Active members</th>
+        <th>Events</th>
+      </tr>
+      {% for c in clubs %}
+        <tr>
+          <td>
+            <a href="{{ url_for('club', club_id=c.club_id) }}"
+              >{{ c.club_name }}</a
+            >
+          </td>
+          <td>{{ c.members }}</td>
+          <td>{{ c.events }}</td>
+        </tr>
+      {% endfor %}
+    </table>
+  </section>
+
+  <!-- Students -->
+  <section>
+    <h2>Students</h2>
+    <table>
+      <tr>
+        <th>Name</th>
+        <th>ASU ID</th>
+        <th>Email</th>
+        <th>Active clubs</th>
+        <th>Events attended</th>
+      </tr>
+      {% for s in students %}
+        <tr>
+          <td>
+            <a href="{{ url_for('student', student_id=s.student_id) }}"
+              >{{ s.name }}</a
+            >
+            {% if s.is_admin %}<span class="tag">admin</span>{% endif %}
+          </td>
+          <td>{{ s.student_id }}</td>
+          <td>{{ s.email }}</td>
+          <td>{{ s.clubs }}</td>
+          <td>{{ s.present }}</td>
+        </tr>
+      {% endfor %}
+    </table>
+  </section>
+{% endblock %}

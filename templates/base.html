@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{% block title %}{% endblock %} | Sun Devil Central</title>
+    <!-- CSS -->
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='style.css') }}"
+    />
+  </head>
+  <body>
+    <!-- Navigation -->
+    {% if user %}
+      <nav class="nav">
+        <a class="brand" href="{{ url_for('dashboard') }}">Sun Devil Central</a>
+        {% for endpoint, label in [("dashboard", "My Dashboard"), ("clubs", "Clubs"), ("events", "Events")] %}
+          <a
+            href="{{ url_for(endpoint) }}"
+            class="{{ 'active' if request.endpoint == endpoint }}"
+            >{{ label }}</a
+          >
+        {% endfor %}
+        {% if user.is_admin %}
+          <a
+            href="{{ url_for('admin') }}"
+            class="{{ 'active' if request.endpoint == 'admin' }}"
+            >Admin</a
+          >
+        {% endif %}
+        <span class="spacer"></span>
+        <span class="who"
+          >{{ user.name }}{% if user.is_admin %}
+            <span class="tag">admin</span>
+          {% endif %}</span
+        >
+        <a href="{{ url_for('logout') }}">Log out</a>
+      </nav>
+    {% endif %}
+
+    <main>
+      <!-- Messages -->
+      {% for category, message in get_flashed_messages(with_categories=true) %}
+        <div class="flash {{ category }}">{{ message }}</div>
+      {% endfor %}
+
+      {% block content %}
+      {% endblock %}
+    </main>
+  </body>
+</html>
